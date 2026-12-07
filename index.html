@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenten-Rangabzeichen</title>
+<link rel="stylesheet" href="./agent-rank-insignia.css">
+<style>
+
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101621; color: #eef4fa; --panel: #192332; --line: #334358; --muted: #b7c7d9; --accent: #c5eedf; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(1112px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 64px; }
+h1 { margin: 0 0 28px; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -.06em; }
+h2 { font-size: 1.22rem; letter-spacing: -.025em; margin: 0 0 14px; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .7fr); gap: 16px; }
+form, .stage { margin: 0; padding: 21px; border: 1px solid var(--line); background: var(--panel); border-radius: 14px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+label { display: grid; gap: 5px; font-size: .83rem; font-weight: 650; color: var(--muted); }
+select, input, button { max-width: 100%; min-width: 0; min-height: 41px; border: 1px solid var(--line); border-radius: 7px; color: #eef4fa; background: #111a28; font: inherit; padding: 6px 9px; }
+input[type=color] { padding: 4px; width: 100%; }
+:focus-visible { outline: 2px solid #b5e3d3; outline-offset: 3px; }
+.stage { display: flex; flex-direction: column; align-items: flex-start; }
+.swatches { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: 8px; }
+.swatch { display: grid; place-items: center; min-height: 112px; border: 1px solid var(--line); border-radius: 9px; }
+.dark { background: #101621; }
+.light { background: #f3f5f4; }
+.swatch svg, .gallery-badge svg { display: block; }
+.stage .metadata { color: var(--muted); min-height: 20px; margin: 12px 0; font-size: .86rem; }
+button { color: #10251e; background: var(--accent); border-color: var(--accent); font-weight: 730; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+.error { margin: 11px 0 0; color: #ffbba9; min-height: 1.25em; font-size: .82rem; }
+.gallery { margin-top: 40px; }
+.group { margin: 0 0 17px; }
+.group h3 { margin: 0 0 7px; color: var(--muted); font-size: .77rem; letter-spacing: .045em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(151px, 1fr)); gap: 8px; }
+.card { display: grid; gap: 8px; grid-template-columns: auto minmax(0, 1fr); align-items: center; min-height: 65px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.card span { display: block; overflow-wrap: anywhere; font-size: .78rem; }
+.card small { display: block; color: var(--muted); font-size: .65rem; }
+.gallery-badge { --rank-badge-size: 27px; }
+@media (max-width: 760px) { .editor { grid-template-columns: 1fr; } }
+@media (max-width: 380px) { main { padding-top: 30px; } form, .stage { padding: 14px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Agenten-Rangabzeichen</h1>
+<section class="editor" aria-label="Badge-Editor">
+<form id="settings">
+  <h2>Attribute</h2>
+  <div class="fields">
+    <label>Level<select name="level"><option value="1">1 · General</option><option value="2">2 · Generalleutnant</option><option value="3">3 · Generalmajor</option><option value="4">4 · Brigadegeneral</option><option value="5">5 · Oberst</option><option value="6">6 · Oberstleutnant</option><option value="7">7 · Major</option><option value="8">8 · Stabshauptmann</option><option value="9">9 · Hauptmann</option><option value="10">10 · Oberleutnant</option><option value="11">11 · Leutnant</option><option value="12">12 · Oberstabsfeldwebel</option><option value="13">13 · Stabsfeldwebel</option><option value="14">14 · Hauptfeldwebel</option><option value="15">15 · Oberfeldwebel</option><option value="16">16 · Feldwebel</option><option value="17">17 · Stabsunteroffizier</option><option value="18">18 · Unteroffizier</option><option value="19">19 · Stabskorporal</option><option value="20">20 · Korporal</option><option value="21">21 · Oberstabsgefreiter</option><option value="22">22 · Stabsgefreiter</option><option value="23">23 · Hauptgefreiter</option><option value="24">24 · Obergefreiter</option><option value="25">25 · Gefreiter</option><option value="26">26 · Schütze</option></select></label>
+    <label>Form<select name="shape"><option value="abgerundet">Abgerundet</option><option value="kapsel">Kapsel</option><option value="eckig">Eckig</option><option value="rund">Rund</option><option value="sechseck">Sechseck</option><option value="schild">Schild</option></select></label>
+    <label>Prioritätsplatz (dezimal)<input name="priority" type="number" min="1" max="1048575" step="1" value="42" required></label>
+    <label>Stellen<select name="digits"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
+    <label>Farbe<input name="color" type="color" value="#263d52"></label>
+    <label>Flavor<select name="flavor"><option value="">Neutral</option><option value="heer">Heer</option><option value="luftwaffe">Luftwaffe</option><option value="marine">Marine</option><option value="sanitaet">Sanität</option></select></label>
+    <label>Zahlenbasis<select name="base"><option value="2">2 · Binär</option><option value="3">Basis 3</option><option value="4">Basis 4</option><option value="5">Basis 5</option><option value="6">Basis 6</option><option value="7">Basis 7</option><option value="8">8 · Oktal</option><option value="9">Basis 9</option><option value="10">10 · Dezimal</option><option value="11">Basis 11</option><option value="12">Basis 12</option><option value="13">Basis 13</option><option value="14">Basis 14</option><option value="15">Basis 15</option><option value="16" selected>16 · Hexadezimal</option><option value="17">Basis 17</option><option value="18">Basis 18</option><option value="19">Basis 19</option><option value="20">Basis 20</option><option value="21">Basis 21</option><option value="22">Basis 22</option><option value="23">Basis 23</option><option value="24">Basis 24</option><option value="25">Basis 25</option><option value="26">Basis 26</option><option value="27">Basis 27</option><option value="28">Basis 28</option><option value="29">Basis 29</option><option value="30">Basis 30</option><option value="31">Basis 31</option><option value="32">32 · Basis 32</option><option value="33">Basis 33</option><option value="34">Basis 34</option><option value="35">Basis 35</option><option value="36">36 · Basis 36</option></select></label>
+    <label>Stil<select name="theme"><option value="neutral">Neutral</option><option value="festlich" selected>Festlich</option></select></label>
+    <label>Vorschauhöhe<select name="size"><option value="16">16 px</option><option value="24">24 px</option><option value="40" selected>40 px</option><option value="64">64 px</option></select></label>
+  </div>
+  <p class="error" id="error" role="status"></p>
+</form>
+<section class="stage">
+  <h2>Vorschau</h2>
+  <div class="swatches">
+    <div class="swatch dark" id="dark" aria-label="Dunkler Hintergrund"></div>
+    <div class="swatch light" id="light" aria-label="Heller Hintergrund"></div>
+  </div>
+  <p class="metadata" id="metadata"></p>
+  <button id="download" type="button">SVG herunterladen</button>
+</section>
+</section>
+<section class="gallery">
+  <h2>Alle 26 Level</h2>
+  <div id="levels"></div>
+</section>
+</main>
+<script type="module">
+import { RANK_LEVELS, renderRankBadge, formatRankPriority } from "./agent-rank-insignia.mjs";
+
+const form = document.getElementById("settings");
+const levels = document.getElementById("levels");
+const swatches = document.querySelectorAll(".swatch");
+const error = document.getElementById("error");
+const metadata = document.getElementById("metadata");
+const download = document.getElementById("download");
+const rankBadges = [];
+let group;
+let groupCards;
+let currentSvg;
+for (const rank of RANK_LEVELS) {
+  if (rank.group !== group) {
+    group = rank.group;
+    const section = document.createElement("section");
+    section.className = "group";
+    const heading = document.createElement("h3");
+    heading.textContent = group;
+    groupCards = document.createElement("div");
+    groupCards.className = "cards";
+    section.append(heading, groupCards);
+    levels.append(section);
+  }
+  const card = document.createElement("div");
+  card.className = "card";
+  const badge = document.createElement("div");
+  badge.className = "gallery-badge";
+  badge.setAttribute("aria-hidden", "true");
+  const text = document.createElement("span");
+  text.textContent = rank.name;
+  const level = document.createElement("small");
+  level.textContent = "Level " + rank.level;
+  text.prepend(level);
+  card.append(badge, text);
+  groupCards.append(card);
+  rankBadges.push(badge);
+}
+function refresh(event) {
+  const values = new FormData(form);
+  const props = {
+    level: Number(values.get("level")),
+    digits: Number(values.get("digits")),
+    priority: Number(values.get("priority")),
+    color: values.get("color"),
+    shape: values.get("shape"),
+    flavor: values.get("flavor") || undefined,
+    base: Number(values.get("base")),
+    theme: values.get("theme"),
+  };
+  form.elements.priority.max = String(props.base ** props.digits - 1);
+  try {
+    currentSvg = renderRankBadge(props);
+    swatches.forEach(swatch => {
+      swatch.style.setProperty("--rank-badge-size", values.get("size") + "px");
+      swatch.innerHTML = currentSvg;
+    });
+    const rank = RANK_LEVELS[props.level - 1];
+    metadata.textContent = rank.name + " · Anzeige " + formatRankPriority(props) + " (Basis " + props.base + ")";
+    error.textContent = "";
+    download.disabled = false;
+  } catch (issue) {
+    currentSvg = undefined;
+    swatches.forEach(swatch => swatch.replaceChildren());
+    metadata.textContent = "";
+    error.textContent = issue.message;
+    download.disabled = true;
+  }
+  if (!event || ["shape", "color", "flavor", "digits", "base", "theme"].includes(event.target.name)) {
+    rankBadges.forEach((badge, index) => {
+      badge.innerHTML = renderRankBadge({ ...props, level: index + 1, priority: 1 });
+    });
+  }
+}
+form.addEventListener("input", refresh);
+form.addEventListener("submit", event => event.preventDefault());
+download.addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([currentSvg], { type: "image/svg+xml" }));
+  link.download = "rangabzeichen.svg";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 0);
+});
+refresh();
+</script>
+</body>
+</html>

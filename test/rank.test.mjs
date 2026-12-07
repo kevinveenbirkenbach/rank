@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  BADGE_FLAVORS,
+  BADGE_SHAPES,
+  BADGE_THEMES,
+  RANK_LEVELS,
+  formatRankPriority,
+  renderRankBadge,
+} from "../agent-rank-insignia.mjs";
+
+const badge = {
+  level: 1,
+  priority: 42,
+  digits: 5,
+  shape: "kapsel",
+  color: "#263d52",
+};
+
+test("formats positive priority numbers in every supported base and width", () => {
+  for (let base = 2; base <= 36; base++) {
+    for (let digits = 1; digits <= 5; digits++) {
+      const max = base ** digits - 1;
+      assert.equal(formatRankPriority({ priority: 1, digits, base }), "1".padStart(digits, "0"));
+      assert.equal(Number.parseInt(formatRankPriority({ priority: max, digits, base }), base), max);
+      assert.throws(() => formatRankPriority({ priority: max + 1, digits, base }), RangeError);
+    }
+  }
+  assert.equal(formatRankPriority({ priority: 12345, digits: 5, base: 32 }), "00C1P");
+  assert.equal(formatRankPriority({ priority: 60466175, digits: 5, base: 36 }), "ZZZZZ");
+});
+
+test("renders all 26 levels in every shape, style and flavor", () => {
+  assert.equal(RANK_LEVELS.length, 26);
+  for (const flavor of [undefined, ...BADGE_FLAVORS]) {
+    const motifs = new Set();
+    for (const { level, name } of RANK_LEVELS) {
+      for (const shape of BADGE_SHAPES) {
+        for (const theme of BADGE_THEMES) {
+          const svg = renderRankBadge({ ...badge, level, flavor, shape, theme, base: 16 });
+          assert.match(svg, /^<svg [\s\S]+<\/svg>$/);
+          assert(svg.includes(`<title>Level ${level}, ${name}, Prioritätsplatz 42, Anzeige 0002A in Basis 16`));
+          assert.equal(svg.includes('class="rank-badge__trim"'), theme === "festlich");
+        }
+      }
+      const svg = renderRankBadge({ ...badge, level, flavor });
+      motifs.add(svg.split('class="rank-badge__rank"')[1].split('stroke-opacity=".46"')[0]);
+    }
+    assert.equal(motifs.size, 26);
+  }
+});
+
+test("keeps the priority label legible on dark and light fills", () => {
+  assert.match(renderRankBadge(badge), /class="rank-badge__content" color="#ffffff"/);
+  assert.match(renderRankBadge({ ...badge, color: "#ffffff" }), /class="rank-badge__content" color="#000000"/);
+  assert.match(renderRankBadge({ ...badge, theme: "festlich" }), /class="rank-badge__rank" color="#ffd681"/);
+  assert.match(renderRankBadge({ ...badge, theme: "festlich", level: 5 }), /class="rank-badge__rank" color="#e6f0ff"/);
+  assert.match(renderRankBadge({ ...badge, priority: 24, digits: 2, base: 36 }), /M2\.4 9\.4l3\.2-4\.8/);
+});
+
+test("rejects out-of-range values and invalid styling inputs", () => {
+  for (const override of [
+    { level: 0 }, { level: 27 }, { digits: 0 }, { digits: 6 },
+    { priority: 0 }, { priority: 42.5 }, { digits: 2, priority: 100 },
+    { base: 1 }, { base: 37 }, { base: "16" }, { shape: "oval" },
+    { flavor: "toString" }, { theme: "unknown" }, { color: "#fff" },
+    { color: '#ffffff" data-test="injected' },
+  ]) {
+    assert.throws(() => renderRankBadge({ ...badge, ...override }));
+  }
+});

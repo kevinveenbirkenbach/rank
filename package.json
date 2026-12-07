@@ -1,0 +1,17 @@
+{
+  "name": "@kevinveenbirkenbach/rank",
+  "version": "0.1.0",
+  "description": "Configurable, standalone SVG badges for agent priorities.",
+  "type": "module",
+  "exports": {
+    ".": "./agent-rank-insignia.mjs",
+    "./style.css": "./agent-rank-insignia.css"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kevinveenbirkenbach/rank.git"
+  }
+}
