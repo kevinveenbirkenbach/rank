@@ -2,6 +2,7 @@
   "name": "@kevinveenbirkenbach/rank",
   "version": "0.1.0",
   "description": "Configurable, standalone SVG badges for agent priorities.",
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./agent-rank-insignia.mjs",

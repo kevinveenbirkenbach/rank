@@ -47,3 +47,7 @@ python3 -m http.server 8000
 Die Vorschau öffnet sich unter `http://localhost:8000/`. Bibliothek und Vorschau verwenden die APIs des Browsers beziehungsweise von Node.js ohne zusätzliche Abhängigkeiten.
 
 Die Rangmotive sind eigene Vektorzeichnungen nach dem Vorbild der [Bundeswehr-Dienstgradtafel](https://www.bundeswehr.de/resource/blob/5919624/dbb6cb44053419e051a5ee325c0cb9e4/download-dienstgrade-bundeswehr-data.pdf#page=1).
+
+## Lizenz
+
+[MIT](LICENSE)
