@@ -1,8 +1,8 @@
 # Rank
 
-Rank erzeugt kompakte SVG-Abzeichen für Agentenhierarchien. Die [interaktive Vorschau](https://kevinveenbirkenbach.github.io/rank/) zeigt alle 26 Level, lässt die Attribute einzeln ändern und exportiert das ausgewählte Abzeichen als SVG. Die [statische Übersicht](agent-rank-insignia.svg) zeigt die Formen, Stile und Flavor-Varianten.
+Rank generates compact SVG badges for agent hierarchies. Use the [interactive preview](https://kevinveenbirkenbach.github.io/rank/) to explore all 26 levels, adjust each attribute, and download the result as SVG. The [badge catalog](agent-rank-insignia.svg) shows the shapes, styles, and flavors.
 
-## Einbinden
+## Usage
 
 ```html
 <link rel="stylesheet" href="./agent-rank-insignia.css">
@@ -15,39 +15,41 @@ Rank erzeugt kompakte SVG-Abzeichen für Agentenhierarchien. Die [interaktive Vo
     priority: 42,
     digits: 5,
     base: 16,
-    shape: "kapsel",
+    shape: "capsule",
     color: "#263d52",
-    theme: "festlich",
+    theme: "ceremonial",
   }));
 </script>
 ```
 
-In Node.js und Agenten-Skills gibt `renderRankBadge(options)` einen eigenständigen SVG-String zurück. `formatRankPriority({ priority, digits, base })` liefert die Darstellung der Nummer, im Beispiel `0002A`.
+In Node.js and agent skills, `renderRankBadge(options)` returns a standalone SVG string. `formatRankPriority({ priority, digits, base })` returns the display label, `0002A` in the example above.
 
-| Attribut | Werte |
+| Option | Values |
 | --- | --- |
-| `level` | `1` (General) bis `26` (Schütze) |
-| `priority` | Positive Ganzzahl bis `base ** digits - 1` |
-| `digits` | `1` bis `5` |
-| `base` | `2` bis `36`, Standard `10`. Alphabet `0–9`, dann `A–Z` |
-| `shape` | `abgerundet`, `kapsel`, `eckig`, `rund`, `sechseck`, `schild` |
-| `color` | Hex-Farbe der Innenfläche als `#RRGGBB` |
-| `theme` | `neutral` (Standard) oder `festlich` |
-| `flavor` | Optional `heer`, `luftwaffe`, `marine` oder `sanitaet` |
+| `level` | `1` (General) through `26` (Rifleman) |
+| `priority` | A positive integer up to `base ** digits - 1` |
+| `digits` | `1` through `5`, including leading zeroes |
+| `base` | `2` through `36`, default `10`. Uses `0–9` followed by `A–Z` |
+| `shape` | `rounded`, `capsule`, `square`, `rectangle`, `circle`, `hexagon`, `shield` |
+| `color` | Badge fill as a `#RRGGBB` hex color |
+| `theme` | `neutral` (default) or `ceremonial` |
+| `flavor` | Optional `army`, `air-force`, `navy`, or `medical` |
 
-Für inline eingebundene SVGs sind `--rank-badge-size`, `--rank-badge-fill`, `--rank-badge-edge`, `--rank-badge-ink`, `--rank-badge-accent` und `--rank-badge-trim` über CSS einstellbar. Die Standardhöhe mit Stylesheet beträgt 32 px.
+The rounded and capsule shapes are horizontal and expand with the digit count. The rectangle expands horizontally while retaining its portrait proportions. The square keeps equal sides. Legacy German option values are still accepted.
 
-## Lokal testen
+Inline SVGs support the CSS variables `--rank-badge-size`, `--rank-badge-fill`, `--rank-badge-edge`, `--rank-badge-ink`, `--rank-badge-accent`, and `--rank-badge-trim`. The stylesheet sets the default height to 32 px.
+
+## Local development
 
 ```sh
 npm test
 python3 -m http.server 8000
 ```
 
-Die Vorschau öffnet sich unter `http://localhost:8000/`. Bibliothek und Vorschau verwenden die APIs des Browsers beziehungsweise von Node.js ohne zusätzliche Abhängigkeiten.
+Open the preview at `http://localhost:8000/`. The library and preview use standard browser and Node.js APIs.
 
-Die Rangmotive sind eigene Vektorzeichnungen nach dem Vorbild der [Bundeswehr-Dienstgradtafel](https://www.bundeswehr.de/resource/blob/5919624/dbb6cb44053419e051a5ee325c0cb9e4/download-dienstgrade-bundeswehr-data.pdf#page=1).
+The original vector motifs draw on the [Bundeswehr rank chart](https://www.bundeswehr.de/resource/blob/5919624/dbb6cb44053419e051a5ee325c0cb9e4/download-dienstgrade-bundeswehr-data.pdf#page=1). The English rank labels are descriptive. `RANK_LEVELS` also provides each original designation as `germanName`.
 
-## Lizenz
+## License
 
 [MIT](LICENSE)

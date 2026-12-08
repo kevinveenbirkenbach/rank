@@ -1,12 +1,11 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agenten-Rangabzeichen</title>
+<title>Agent Rank Badges</title>
 <link rel="stylesheet" href="./agent-rank-insignia.css">
 <style>
-
 :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101621; color: #eef4fa; --panel: #192332; --line: #334358; --muted: #b7c7d9; --accent: #c5eedf; }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -44,41 +43,40 @@ button:disabled { opacity: .5; cursor: default; }
 </head>
 <body>
 <main>
-<h1>Agenten-Rangabzeichen</h1>
-<section class="editor" aria-label="Badge-Editor">
+<h1>Agent Rank Badges</h1>
+<section class="editor" aria-label="Badge editor">
 <form id="settings">
-  <h2>Attribute</h2>
+  <h2>Badge settings</h2>
   <div class="fields">
-    <label>Level<select name="level"><option value="1">1 · General</option><option value="2">2 · Generalleutnant</option><option value="3">3 · Generalmajor</option><option value="4">4 · Brigadegeneral</option><option value="5">5 · Oberst</option><option value="6">6 · Oberstleutnant</option><option value="7">7 · Major</option><option value="8">8 · Stabshauptmann</option><option value="9">9 · Hauptmann</option><option value="10">10 · Oberleutnant</option><option value="11">11 · Leutnant</option><option value="12">12 · Oberstabsfeldwebel</option><option value="13">13 · Stabsfeldwebel</option><option value="14">14 · Hauptfeldwebel</option><option value="15">15 · Oberfeldwebel</option><option value="16">16 · Feldwebel</option><option value="17">17 · Stabsunteroffizier</option><option value="18">18 · Unteroffizier</option><option value="19">19 · Stabskorporal</option><option value="20">20 · Korporal</option><option value="21">21 · Oberstabsgefreiter</option><option value="22">22 · Stabsgefreiter</option><option value="23">23 · Hauptgefreiter</option><option value="24">24 · Obergefreiter</option><option value="25">25 · Gefreiter</option><option value="26">26 · Schütze</option></select></label>
-    <label>Form<select name="shape"><option value="abgerundet">Abgerundet</option><option value="kapsel">Kapsel</option><option value="eckig">Eckig</option><option value="rund">Rund</option><option value="sechseck">Sechseck</option><option value="schild">Schild</option></select></label>
-    <label>Prioritätsplatz (dezimal)<input name="priority" type="number" min="1" max="1048575" step="1" value="42" required></label>
-    <label>Stellen<select name="digits"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
-    <label>Farbe<input name="color" type="color" value="#263d52"></label>
-    <label>Flavor<select name="flavor"><option value="">Neutral</option><option value="heer">Heer</option><option value="luftwaffe">Luftwaffe</option><option value="marine">Marine</option><option value="sanitaet">Sanität</option></select></label>
-    <label>Zahlenbasis<select name="base"><option value="2">2 · Binär</option><option value="3">Basis 3</option><option value="4">Basis 4</option><option value="5">Basis 5</option><option value="6">Basis 6</option><option value="7">Basis 7</option><option value="8">8 · Oktal</option><option value="9">Basis 9</option><option value="10">10 · Dezimal</option><option value="11">Basis 11</option><option value="12">Basis 12</option><option value="13">Basis 13</option><option value="14">Basis 14</option><option value="15">Basis 15</option><option value="16" selected>16 · Hexadezimal</option><option value="17">Basis 17</option><option value="18">Basis 18</option><option value="19">Basis 19</option><option value="20">Basis 20</option><option value="21">Basis 21</option><option value="22">Basis 22</option><option value="23">Basis 23</option><option value="24">Basis 24</option><option value="25">Basis 25</option><option value="26">Basis 26</option><option value="27">Basis 27</option><option value="28">Basis 28</option><option value="29">Basis 29</option><option value="30">Basis 30</option><option value="31">Basis 31</option><option value="32">32 · Basis 32</option><option value="33">Basis 33</option><option value="34">Basis 34</option><option value="35">Basis 35</option><option value="36">36 · Basis 36</option></select></label>
-    <label>Stil<select name="theme"><option value="neutral">Neutral</option><option value="festlich" selected>Festlich</option></select></label>
-    <label>Vorschauhöhe<select name="size"><option value="16">16 px</option><option value="24">24 px</option><option value="40" selected>40 px</option><option value="64">64 px</option></select></label>
+    <label>Level<select name="level"><option value="1">1 · General</option><option value="2">2 · Lieutenant General</option><option value="3">3 · Major General</option><option value="4">4 · Brigadier General</option><option value="5">5 · Colonel</option><option value="6">6 · Lieutenant Colonel</option><option value="7">7 · Major</option><option value="8">8 · Staff Captain</option><option value="9">9 · Captain</option><option value="10">10 · First Lieutenant</option><option value="11">11 · Second Lieutenant</option><option value="12">12 · Senior Staff Sergeant</option><option value="13">13 · Staff Sergeant</option><option value="14">14 · Chief Sergeant</option><option value="15">15 · Senior Sergeant</option><option value="16">16 · Sergeant</option><option value="17">17 · Staff Junior NCO</option><option value="18">18 · Junior NCO</option><option value="19">19 · Staff Corporal</option><option value="20">20 · Corporal</option><option value="21">21 · Senior Staff Private</option><option value="22">22 · Staff Private</option><option value="23">23 · Chief Private</option><option value="24">24 · Senior Private</option><option value="25">25 · Private</option><option value="26">26 · Rifleman</option></select></label>
+    <label>Shape<select name="shape"><option value="rounded">Rounded</option><option value="capsule">Capsule</option><option value="square">Square</option><option value="rectangle">Portrait rectangle</option><option value="circle">Circle</option><option value="hexagon">Hexagon</option><option value="shield">Shield</option></select></label>
+    <label>Priority (decimal)<input name="priority" type="number" min="1" max="1048575" step="1" value="42" required></label>
+    <label>Digits<select name="digits"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
+    <label>Color<input name="color" type="color" value="#263d52"></label>
+    <label>Flavor<select name="flavor"><option value="">Neutral</option><option value="army">Army</option><option value="air-force">Air Force</option><option value="navy">Navy</option><option value="medical">Medical Service</option></select></label>
+    <label>Number base<select name="base"><option value="2">2 · Binary</option><option value="3">Base 3</option><option value="4">Base 4</option><option value="5">Base 5</option><option value="6">Base 6</option><option value="7">Base 7</option><option value="8">8 · Octal</option><option value="9">Base 9</option><option value="10">10 · Decimal</option><option value="11">Base 11</option><option value="12">Base 12</option><option value="13">Base 13</option><option value="14">Base 14</option><option value="15">Base 15</option><option value="16" selected>16 · Hexadecimal</option><option value="17">Base 17</option><option value="18">Base 18</option><option value="19">Base 19</option><option value="20">Base 20</option><option value="21">Base 21</option><option value="22">Base 22</option><option value="23">Base 23</option><option value="24">Base 24</option><option value="25">Base 25</option><option value="26">Base 26</option><option value="27">Base 27</option><option value="28">Base 28</option><option value="29">Base 29</option><option value="30">Base 30</option><option value="31">Base 31</option><option value="32">32 · Base 32</option><option value="33">Base 33</option><option value="34">Base 34</option><option value="35">Base 35</option><option value="36">36 · Base 36</option></select></label>
+    <label>Style<select name="theme"><option value="neutral">Neutral</option><option value="ceremonial" selected>Ceremonial</option></select></label>
+    <label>Preview height<select name="size"><option value="16">16 px</option><option value="24">24 px</option><option value="40" selected>40 px</option><option value="64">64 px</option></select></label>
   </div>
   <p class="error" id="error" role="status"></p>
 </form>
 <section class="stage">
-  <h2>Vorschau</h2>
+  <h2>Preview</h2>
   <div class="swatches">
-    <div class="swatch dark" id="dark" aria-label="Dunkler Hintergrund"></div>
-    <div class="swatch light" id="light" aria-label="Heller Hintergrund"></div>
+    <div class="swatch dark" id="dark" aria-label="Dark background"></div>
+    <div class="swatch light" id="light" aria-label="Light background"></div>
   </div>
   <p class="metadata" id="metadata"></p>
-  <button id="download" type="button">SVG herunterladen</button>
+  <button id="download" type="button">Download SVG</button>
 </section>
 </section>
 <section class="gallery">
-  <h2>Alle 26 Level</h2>
+  <h2>All 26 levels</h2>
   <div id="levels"></div>
 </section>
 </main>
 <script type="module">
 import { RANK_LEVELS, renderRankBadge, formatRankPriority } from "./agent-rank-insignia.mjs";
-
 const form = document.getElementById("settings");
 const levels = document.getElementById("levels");
 const swatches = document.querySelectorAll(".swatch");
@@ -135,7 +133,7 @@ function refresh(event) {
       swatch.innerHTML = currentSvg;
     });
     const rank = RANK_LEVELS[props.level - 1];
-    metadata.textContent = rank.name + " · Anzeige " + formatRankPriority(props) + " (Basis " + props.base + ")";
+    metadata.textContent = rank.name + " · " + formatRankPriority(props) + " (base " + props.base + ")";
     error.textContent = "";
     download.disabled = false;
   } catch (issue) {
@@ -156,7 +154,7 @@ form.addEventListener("submit", event => event.preventDefault());
 download.addEventListener("click", () => {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([currentSvg], { type: "image/svg+xml" }));
-  link.download = "rangabzeichen.svg";
+  link.download = "rank-badge.svg";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 0);
 });

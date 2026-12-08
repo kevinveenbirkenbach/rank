@@ -1,65 +1,78 @@
 const ranks = Object.freeze([
-  ["General", "Generale", "general", 4],
-  ["Generalleutnant", "Generale", "general", 3],
-  ["Generalmajor", "Generale", "general", 2],
-  ["Brigadegeneral", "Generale", "general", 1],
-  ["Oberst", "Stabsoffiziere", "stab", 3],
-  ["Oberstleutnant", "Stabsoffiziere", "stab", 2],
-  ["Major", "Stabsoffiziere", "stab", 1],
-  ["Stabshauptmann", "Hauptleute", "star", 4],
-  ["Hauptmann", "Hauptleute", "star", 3],
-  ["Oberleutnant", "Leutnante", "star", 2],
-  ["Leutnant", "Leutnante", "star", 1],
-  ["Oberstabsfeldwebel", "Unteroffiziere mit Portepee", "tresse", 3, true],
-  ["Stabsfeldwebel", "Unteroffiziere mit Portepee", "tresse", 2, true],
-  ["Hauptfeldwebel", "Unteroffiziere mit Portepee", "tresse", 1, true],
-  ["Oberfeldwebel", "Unteroffiziere mit Portepee", "tresse", 2],
-  ["Feldwebel", "Unteroffiziere mit Portepee", "tresse", 1],
-  ["Stabsunteroffizier", "Unteroffiziere ohne Portepee", "tresse", 0, true],
-  ["Unteroffizier", "Unteroffiziere ohne Portepee", "tresse", 0],
-  ["Stabskorporal", "Mannschaften", "angle", 2],
-  ["Korporal", "Mannschaften", "angle", 1],
-  ["Oberstabsgefreiter", "Mannschaften", "stripe", 5],
-  ["Stabsgefreiter", "Mannschaften", "stripe", 4],
-  ["Hauptgefreiter", "Mannschaften", "stripe", 3],
-  ["Obergefreiter", "Mannschaften", "stripe", 2],
-  ["Gefreiter", "Mannschaften", "stripe", 1],
-  ["Schütze", "Mannschaften", "recruit", 0],
+  ["General", "General", "Generals", "general", 4],
+  ["Lieutenant General", "Generalleutnant", "Generals", "general", 3],
+  ["Major General", "Generalmajor", "Generals", "general", 2],
+  ["Brigadier General", "Brigadegeneral", "Generals", "general", 1],
+  ["Colonel", "Oberst", "Field officers", "stab", 3],
+  ["Lieutenant Colonel", "Oberstleutnant", "Field officers", "stab", 2],
+  ["Major", "Major", "Field officers", "stab", 1],
+  ["Staff Captain", "Stabshauptmann", "Captains", "star", 4],
+  ["Captain", "Hauptmann", "Captains", "star", 3],
+  ["First Lieutenant", "Oberleutnant", "Lieutenants", "star", 2],
+  ["Second Lieutenant", "Leutnant", "Lieutenants", "star", 1],
+  ["Senior Staff Sergeant", "Oberstabsfeldwebel", "Senior NCOs", "tresse", 3, true],
+  ["Staff Sergeant", "Stabsfeldwebel", "Senior NCOs", "tresse", 2, true],
+  ["Chief Sergeant", "Hauptfeldwebel", "Senior NCOs", "tresse", 1, true],
+  ["Senior Sergeant", "Oberfeldwebel", "Senior NCOs", "tresse", 2],
+  ["Sergeant", "Feldwebel", "Senior NCOs", "tresse", 1],
+  ["Staff Junior NCO", "Stabsunteroffizier", "Junior NCOs", "tresse", 0, true],
+  ["Junior NCO", "Unteroffizier", "Junior NCOs", "tresse", 0],
+  ["Staff Corporal", "Stabskorporal", "Enlisted ranks", "angle", 2],
+  ["Corporal", "Korporal", "Enlisted ranks", "angle", 1],
+  ["Senior Staff Private", "Oberstabsgefreiter", "Enlisted ranks", "stripe", 5],
+  ["Staff Private", "Stabsgefreiter", "Enlisted ranks", "stripe", 4],
+  ["Chief Private", "Hauptgefreiter", "Enlisted ranks", "stripe", 3],
+  ["Senior Private", "Obergefreiter", "Enlisted ranks", "stripe", 2],
+  ["Private", "Gefreiter", "Enlisted ranks", "stripe", 1],
+  ["Rifleman", "Schütze", "Enlisted ranks", "recruit", 0],
 ]);
 
-export const RANK_LEVELS = Object.freeze(ranks.map(([name, group], i) =>
-  Object.freeze({ level: i + 1, name, group }),
+export const RANK_LEVELS = Object.freeze(ranks.map(([name, germanName, group], i) =>
+  Object.freeze({ level: i + 1, name, germanName, group }),
 ));
 
+function rectangle(width, height, radius) {
+  return `<rect x="2" y="2" width="${width - 4}" height="${height - 4}" rx="${radius}"/>`;
+}
+
 const shapes = new Map([
-  ["abgerundet", [100, 42, true, '<rect x="2" y="2" width="96" height="38" rx="8"/>']],
-  ["kapsel", [100, 42, true, '<rect x="2" y="2" width="96" height="38" rx="19"/>']],
-  ["eckig", [64, 64, false, '<rect x="2" y="2" width="60" height="60" rx="2"/>']],
-  ["rund", [64, 64, false, '<circle cx="32" cy="32" r="30"/>']],
-  ["sechseck", [64, 64, false, '<path d="M32 2 61 17v30L32 62 3 47V17Z"/>']],
-  ["schild", [64, 64, false, '<path d="M4 4h56v29c0 12-10 23-28 29C14 56 4 45 4 33Z"/>']],
+  ["rounded", [55, 42, 9, (width, height) => rectangle(width, height, 8)]],
+  ["capsule", [55, 42, 9, (width, height) => rectangle(width, height, 19)]],
+  ["square", [64, 64, 0, (width, height) => rectangle(width, height, 2)]],
+  ["rectangle", [36, 68, 4, (width, height) => rectangle(width, height, 2)]],
+  ["circle", [64, 64, 0, () => '<circle cx="32" cy="32" r="30"/>']],
+  ["hexagon", [64, 64, 0, () => '<path d="M32 2 61 17v30L32 62 3 47V17Z"/>']],
+  ["shield", [64, 64, 0, () => '<path d="M4 4h56v29c0 12-10 23-28 29C14 56 4 45 4 33Z"/>']],
 ]);
 
 const flavors = new Map([
   [undefined, ["Neutral", ""]],
-  ["heer", ["Heer", '<path d="M5 8h20v2.5H5Z"/>']],
-  ["luftwaffe", ["Luftwaffe", '<path d="m2 2 13 3 13-3-4 5-9 4-9-4Z"/>']],
-  ["marine", ["Marine", '<path d="M6 4h18v2H6Zm-3 5h24v2H3Z"/>']],
-  ["sanitaet", ["Sanität", '<path d="M15 0v12m5-10c-9-3-11 2-5 4 5 1 4 4-3 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>']],
+  ["army", ["Army", '<path d="M5 8h20v2.5H5Z"/>']],
+  ["air-force", ["Air Force", '<path d="m2 2 13 3 13-3-4 5-9 4-9-4Z"/>']],
+  ["navy", ["Navy", '<path d="M6 4h18v2H6Zm-3 5h24v2H3Z"/>']],
+  ["medical", ["Medical Service", '<path d="M15 0v12m5-10c-9-3-11 2-5 4 5 1 4 4-3 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>']],
+]);
+
+const shapeAliases = new Map([
+  ["abgerundet", "rounded"], ["kapsel", "capsule"], ["eckig", "square"],
+  ["rund", "circle"], ["sechseck", "hexagon"], ["schild", "shield"],
+]);
+const flavorAliases = new Map([
+  ["heer", "army"], ["luftwaffe", "air-force"], ["marine", "navy"], ["sanitaet", "medical"],
 ]);
 
 export const BADGE_SHAPES = Object.freeze([...shapes.keys()]);
 export const BADGE_FLAVORS = Object.freeze([...flavors.keys()].filter(Boolean));
-export const BADGE_THEMES = Object.freeze(["neutral", "festlich"]);
+export const BADGE_THEMES = Object.freeze(["neutral", "ceremonial"]);
 
 const rankAccents = new Map([
-  ["Generale", ["#ffd681", "#694200", "12 3 2 3"]],
-  ["Stabsoffiziere", ["#e6f0ff", "#324661", "9 3"]],
-  ["Hauptleute", ["#ffba94", "#712d14", "7 2 1 2"]],
-  ["Leutnante", ["#afe0ff", "#164c73", "5 3"]],
-  ["Unteroffiziere mit Portepee", ["#bcebd7", "#185341", "4 2"]],
-  ["Unteroffiziere ohne Portepee", ["#e1ccff", "#4d2a77", "3 3"]],
-  ["Mannschaften", ["#d8e2a2", "#49540b", "2 4"]],
+  ["Generals", ["#ffd681", "#694200", "12 3 2 3"]],
+  ["Field officers", ["#e6f0ff", "#324661", "9 3"]],
+  ["Captains", ["#ffba94", "#712d14", "7 2 1 2"]],
+  ["Lieutenants", ["#afe0ff", "#164c73", "5 3"]],
+  ["Senior NCOs", ["#bcebd7", "#185341", "4 2"]],
+  ["Junior NCOs", ["#e1ccff", "#4d2a77", "3 3"]],
+  ["Enlisted ranks", ["#d8e2a2", "#49540b", "2 4"]],
 ]);
 
 const symbolPaths = [
@@ -165,10 +178,10 @@ function navyOfficerMark(level) {
 }
 
 function rankMark(level, flavor, device) {
-  const [, , style, count, crossed] = ranks[level - 1];
+  const [, , , style, count, crossed] = ranks[level - 1];
   const officer = level <= 11;
   const mark = officer
-    ? (flavor === "marine" ? navyOfficerMark(level) : officerMark(style, count))
+    ? (flavor === "navy" ? navyOfficerMark(level) : officerMark(style, count))
     : nonOfficerMark(style, count, crossed);
   return device
     ? `<g transform="translate(3 0) scale(.8)">${mark}</g><g transform="translate(5.7 17) scale(.62)">${device}</g>`
@@ -185,20 +198,21 @@ function luminance(color) {
 
 export function formatRankPriority({ priority, digits, base = 10 }) {
   if (!Number.isInteger(digits) || digits < 1 || digits > 5) {
-    throw new RangeError("digits muss eine ganze Zahl zwischen 1 und 5 sein.");
+    throw new RangeError("digits must be an integer from 1 to 5.");
   }
   if (!Number.isInteger(base) || base < 2 || base > 36) {
-    throw new RangeError("base muss eine ganze Zahl zwischen 2 und 36 sein.");
+    throw new RangeError("base must be an integer from 2 to 36.");
   }
   if (!Number.isInteger(priority) || priority < 1 || priority >= base ** digits) {
-    throw new RangeError(`priority muss eine positive ganze Zahl sein, die in ${digits} Stelle(n) zur Basis ${base} passt.`);
+    throw new RangeError(`priority must be a positive integer that fits in ${digits} ${digits === 1 ? "digit" : "digits"} in base ${base}.`);
   }
   return priority.toString(base).toUpperCase().padStart(digits, "0");
 }
 
-function renderDigits(label, horizontal, base) {
-  const x = horizontal ? 68 : 32;
-  const y = horizontal ? 11 : 33;
+function renderDigits(label, width, height, base) {
+  const horizontal = width > height;
+  const x = horizontal ? (width + 36) / 2 : width / 2;
+  const y = horizontal ? 11 : height / 2 + 1;
   const scale = horizontal ? 1 : .77;
   const spacing = 9.2;
   const paths = Array.from(label, (digit, i) => {
@@ -225,30 +239,36 @@ function colorsFor(group, color, theme) {
 
 export function renderRankBadge({ level, digits, priority, shape, color, flavor, base = 10, theme = "neutral" }) {
   if (!Number.isInteger(level) || level < 1 || level > ranks.length) {
-    throw new RangeError(`level muss eine ganze Zahl zwischen 1 und ${ranks.length} sein.`);
+    throw new RangeError(`level must be an integer from 1 to ${ranks.length}.`);
   }
   const label = formatRankPriority({ priority, digits, base });
-  if (!shapes.has(shape)) throw new RangeError("shape ist keine unterstützte Form.");
-  if (!flavors.has(flavor)) throw new RangeError("flavor ist keine unterstützte Variante.");
-  if (!BADGE_THEMES.includes(theme)) throw new RangeError("theme ist kein unterstützter Stil.");
+  const shapeName = shapeAliases.get(shape) ?? shape;
+  const flavorKey = flavorAliases.get(flavor) ?? flavor;
+  const themeName = theme === "festlich" ? "ceremonial" : theme;
+  if (!shapes.has(shapeName)) throw new RangeError("Unsupported shape.");
+  if (!flavors.has(flavorKey)) throw new RangeError("Unsupported flavor.");
+  if (!BADGE_THEMES.includes(themeName)) throw new RangeError("Unsupported theme.");
   if (typeof color !== "string" || color.length !== 7 || !/^#[0-9a-f]{6}$/i.test(color)) {
-    throw new TypeError("color muss eine Hex-Farbe im Format #RRGGBB sein.");
+    throw new TypeError("color must be a hexadecimal color in #RRGGBB format.");
   }
 
-  const [width, height, horizontal, outline] = shapes.get(shape);
-  const [flavorName, device] = flavors.get(flavor);
-  const [name, group] = ranks[level - 1];
-  const [ink, accent, trim] = colorsFor(group, color, theme);
-  const priorityTitle = base === 10 ? label : `${priority}, Anzeige ${label} in Basis ${base}`;
-  const title = `Level ${level}, ${name}, Prioritätsplatz ${priorityTitle}${flavor ? `, ${flavorName}` : ""}`;
-  const number = renderDigits(label, horizontal, base);
-  const separator = horizontal ? "M39 10v22" : "M18 32h28";
-  const mark = rankMark(level, flavor, device);
-  const position = horizontal ? "translate(8 8)" : "translate(17 7)";
+  const [minimum, height, digitWidth, drawOutline] = shapes.get(shapeName);
+  const width = minimum + digitWidth * label.length;
+  const horizontal = width > height;
+  const outline = drawOutline(width, height);
+  const [flavorName, device] = flavors.get(flavorKey);
+  const { name, group } = RANK_LEVELS[level - 1];
+  const [ink, accent, trim] = colorsFor(group, color, themeName);
+  const priorityTitle = base === 10 ? label : `${priority}, displayed as ${label} in base ${base}`;
+  const title = `Level ${level}, ${name}, priority ${priorityTitle}${flavorKey ? `, ${flavorName}` : ""}`;
+  const number = renderDigits(label, width, height, base);
+  const separator = horizontal ? "M39 10v22" : `M${width / 2 - 14} ${height / 2}h28`;
+  const mark = rankMark(level, flavorKey, device);
+  const position = horizontal ? "translate(8 8)" : `translate(${width / 2 - 15} ${height / 2 - 25})`;
   const ornament = trim
     ? `<g class="rank-badge__trim" fill="none" stroke="${accent}" style="stroke:var(--rank-badge-trim,${accent})" stroke-width="1.25" stroke-dasharray="${trim}" stroke-linecap="round" stroke-opacity=".82">${outline}</g>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="rank-badge" data-rank-badge="" data-theme="${theme}" data-base="${base}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="rank-badge" data-rank-badge="" data-theme="${themeName}" data-base="${base}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}">
   <title>${title}</title>
   <g class="rank-badge__body" fill="${color}" stroke="#111827" style="fill:var(--rank-badge-fill,${color});stroke:var(--rank-badge-edge,#111827)" stroke-width="1.5" stroke-linejoin="round">${outline}</g>${ornament ? "\n  " + ornament : ""}
   <g class="rank-badge__content" color="${ink}" style="color:var(--rank-badge-ink,${ink})" fill="currentColor">

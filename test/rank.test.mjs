@@ -13,7 +13,7 @@ const badge = {
   level: 1,
   priority: 42,
   digits: 5,
-  shape: "kapsel",
+  shape: "capsule",
   color: "#263d52",
 };
 
@@ -39,8 +39,8 @@ test("renders all 26 levels in every shape, style and flavor", () => {
         for (const theme of BADGE_THEMES) {
           const svg = renderRankBadge({ ...badge, level, flavor, shape, theme, base: 16 });
           assert.match(svg, /^<svg [\s\S]+<\/svg>$/);
-          assert(svg.includes(`<title>Level ${level}, ${name}, Prioritätsplatz 42, Anzeige 0002A in Basis 16`));
-          assert.equal(svg.includes('class="rank-badge__trim"'), theme === "festlich");
+          assert(svg.includes(`<title>Level ${level}, ${name}, priority 42, displayed as 0002A in base 16`));
+          assert.equal(svg.includes('class="rank-badge__trim"'), theme === "ceremonial");
         }
       }
       const svg = renderRankBadge({ ...badge, level, flavor });
@@ -53,9 +53,49 @@ test("renders all 26 levels in every shape, style and flavor", () => {
 test("keeps the priority label legible on dark and light fills", () => {
   assert.match(renderRankBadge(badge), /class="rank-badge__content" color="#ffffff"/);
   assert.match(renderRankBadge({ ...badge, color: "#ffffff" }), /class="rank-badge__content" color="#000000"/);
-  assert.match(renderRankBadge({ ...badge, theme: "festlich" }), /class="rank-badge__rank" color="#ffd681"/);
-  assert.match(renderRankBadge({ ...badge, theme: "festlich", level: 5 }), /class="rank-badge__rank" color="#e6f0ff"/);
+  assert.match(renderRankBadge({ ...badge, theme: "ceremonial" }), /class="rank-badge__rank" color="#ffd681"/);
+  assert.match(renderRankBadge({ ...badge, theme: "ceremonial", level: 5 }), /class="rank-badge__rank" color="#e6f0ff"/);
   assert.match(renderRankBadge({ ...badge, priority: 24, digits: 2, base: 36 }), /M2\.4 9\.4l3\.2-4\.8/);
+});
+
+test("adapts the width and label placement to digit count without changing shape orientation", () => {
+  for (const shape of ["capsule", "rounded", "rectangle", "square"]) {
+    let previousWidth = 0;
+    for (let digits = 1; digits <= 5; digits++) {
+      const svg = renderRankBadge({ ...badge, shape, digits, priority: 1 });
+      const [, w, h] = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
+      const width = Number(w);
+      const height = Number(h);
+      assert(svg.includes(`<rect x="2" y="2" width="${width - 4}" height="${height - 4}"`));
+      if (shape === "square") {
+        assert.equal(width, height);
+        continue;
+      }
+      assert(width > previousWidth);
+      assert.equal(width > height, shape !== "rectangle");
+      const center = shape === "rectangle" ? width / 2 : (width + 36) / 2;
+      assert(svg.includes(`translate(${center} ${shape === "rectangle" ? 35 : 11}) scale(`));
+      previousWidth = width;
+    }
+  }
+});
+
+test("keeps previously published German option values usable", () => {
+  const legacyShapes = [
+    ["abgerundet", "rounded"], ["kapsel", "capsule"], ["eckig", "square"],
+    ["rund", "circle"], ["sechseck", "hexagon"], ["schild", "shield"],
+  ];
+  for (const [legacy, shape] of legacyShapes) {
+    assert.equal(renderRankBadge({ ...badge, shape: legacy }), renderRankBadge({ ...badge, shape }));
+  }
+  const legacyFlavors = [
+    ["heer", "army"], ["luftwaffe", "air-force"], ["marine", "navy"], ["sanitaet", "medical"],
+  ];
+  for (const [legacy, flavor] of legacyFlavors) {
+    assert.equal(renderRankBadge({ ...badge, flavor: legacy, theme: "festlich" }),
+      renderRankBadge({ ...badge, flavor, theme: "ceremonial" }));
+  }
+  assert.equal(RANK_LEVELS[25].germanName, "Schütze");
 });
 
 test("rejects out-of-range values and invalid styling inputs", () => {
