@@ -17,10 +17,11 @@ const badge = {
   color: "#263d52",
 };
 
-test("formats positive priority numbers in every supported base and width", () => {
+test("formats priority numbers starting at zero in every supported base and width", () => {
   for (let base = 2; base <= 36; base++) {
     for (let digits = 1; digits <= 5; digits++) {
       const max = base ** digits - 1;
+      assert.equal(formatRankPriority({ priority: 0, digits, base }), "0".repeat(digits));
       assert.equal(formatRankPriority({ priority: 1, digits, base }), "1".padStart(digits, "0"));
       assert.equal(Number.parseInt(formatRankPriority({ priority: max, digits, base }), base), max);
       assert.throws(() => formatRankPriority({ priority: max + 1, digits, base }), RangeError);
@@ -28,6 +29,7 @@ test("formats positive priority numbers in every supported base and width", () =
   }
   assert.equal(formatRankPriority({ priority: 12345, digits: 5, base: 32 }), "00C1P");
   assert.equal(formatRankPriority({ priority: 60466175, digits: 5, base: 36 }), "ZZZZZ");
+  assert.match(renderRankBadge({ ...badge, priority: 0 }), /<title>Level 1, General, priority 00000<\/title>/);
 });
 
 test("renders all 26 levels in every shape, style and flavor", () => {
@@ -101,7 +103,7 @@ test("keeps previously published German option values usable", () => {
 test("rejects out-of-range values and invalid styling inputs", () => {
   for (const override of [
     { level: 0 }, { level: 27 }, { digits: 0 }, { digits: 6 },
-    { priority: 0 }, { priority: 42.5 }, { digits: 2, priority: 100 },
+    { priority: -1 }, { priority: NaN }, { priority: 42.5 }, { digits: 2, priority: 100 },
     { base: 1 }, { base: 37 }, { base: "16" }, { shape: "oval" },
     { flavor: "toString" }, { theme: "unknown" }, { color: "#fff" },
     { color: '#ffffff" data-test="injected' },

@@ -203,8 +203,8 @@ export function formatRankPriority({ priority, digits, base = 10 }) {
   if (!Number.isInteger(base) || base < 2 || base > 36) {
     throw new RangeError("base must be an integer from 2 to 36.");
   }
-  if (!Number.isInteger(priority) || priority < 1 || priority >= base ** digits) {
-    throw new RangeError(`priority must be a positive integer that fits in ${digits} ${digits === 1 ? "digit" : "digits"} in base ${base}.`);
+  if (!Number.isInteger(priority) || priority < 0 || priority >= base ** digits) {
+    throw new RangeError(`priority must be a non-negative integer that fits in ${digits} ${digits === 1 ? "digit" : "digits"} in base ${base}.`);
   }
   return priority.toString(base).toUpperCase().padStart(digits, "0");
 }

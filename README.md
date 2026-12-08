@@ -27,7 +27,7 @@ In Node.js and agent skills, `renderRankBadge(options)` returns a standalone SVG
 | Option | Values |
 | --- | --- |
 | `level` | `1` (General) through `26` (Rifleman) |
-| `priority` | A positive integer up to `base ** digits - 1` |
+| `priority` | An integer from `0` to `base ** digits - 1` |
 | `digits` | `1` through `5`, including leading zeroes |
 | `base` | `2` through `36`, default `10`. Uses `0–9` followed by `A–Z` |
 | `shape` | `rounded`, `capsule`, `square`, `rectangle`, `circle`, `hexagon`, `shield` |
