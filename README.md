@@ -1,6 +1,6 @@
 # Rank
 
-Rank generates compact SVG badges for agent hierarchies. Use the [interactive preview](https://kevinveenbirkenbach.github.io/rank/) to explore all 26 levels, adjust each attribute, and download the result as SVG. The [badge catalog](agent-rank-insignia.svg) shows the shapes, styles, and flavors.
+Rank generates compact SVG badges for agent hierarchies. Use the [interactive preview](https://kevinveenbirkenbach.github.io/rank/) in US English or German to explore all 26 levels, adjust each attribute, and download the result as SVG. The [badge catalog](agent-rank-insignia.svg) shows examples of shapes, styles, and flavors.
 
 ## Usage
 
@@ -32,10 +32,12 @@ In Node.js and agent skills, `renderRankBadge(options)` returns a standalone SVG
 | `base` | `2` through `36`, default `10`. Uses `0–9` followed by `A–Z` |
 | `shape` | `rounded`, `capsule`, `square`, `rectangle`, `circle`, `hexagon`, `shield` |
 | `color` | Badge fill as a `#RRGGBB` hex color |
-| `theme` | `neutral` (default) or `ceremonial` |
+| `theme` | `neutral` (default), `ceremonial`, or `legible` |
 | `flavor` | Optional `army`, `air-force`, `navy`, or `medical` |
 
 The rounded and capsule shapes are horizontal and expand with the digit count. The rectangle expands horizontally while retaining its portrait proportions. The square keeps equal sides. Legacy German option values are still accepted.
+
+Use the `legible` theme for small badges. It gives the priority label larger, heavier characters and keeps the rank emblem in a simpler layout.
 
 Inline SVGs support the CSS variables `--rank-badge-size`, `--rank-badge-fill`, `--rank-badge-edge`, `--rank-badge-ink`, `--rank-badge-accent`, and `--rank-badge-trim`. The stylesheet sets the default height to 32 px.
 

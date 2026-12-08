@@ -60,6 +60,57 @@ test("keeps the priority label legible on dark and light fills", () => {
   assert.match(renderRankBadge({ ...badge, priority: 24, digits: 2, base: 36 }), /M2\.4 9\.4l3\.2-4\.8/);
 });
 
+test("enlarges the priority characters and keeps the emblem in the legible theme", () => {
+  for (const shape of BADGE_SHAPES) {
+    const options = { ...badge, shape, base: 36, priority: 60466175, flavor: "navy" };
+    const neutral = renderRankBadge(options);
+    const legible = renderRankBadge({ ...options, theme: "legible" });
+    const characterStroke = svg => Number(svg.match(/stroke-width="([\d.]+)" stroke-linecap="round" stroke-linejoin="round"/)[1]);
+    assert(characterStroke(legible) > characterStroke(neutral));
+    assert.match(legible, /class="rank-badge__rank"[^>]+><g/);
+    assert.match(legible, /displayed as ZZZZZ/);
+    assert.doesNotMatch(legible, /rank-badge__trim|stroke-opacity="\.46"/);
+  }
+});
+
+test("keeps the visible emblem and characters aligned in the legible theme", () => {
+  const glyphX = -.275;
+  const glyphTop = -.075;
+  const glyphWidth = 8.85;
+  const glyphHeight = 14.15;
+  const emblemX = 2;
+  const emblemTop = .148;
+  const emblemWidth = 26;
+  const emblemHeight = 23.852;
+  const transforms = element => [...element.matchAll(/translate\(([-\d.e+]+) ([-\d.e+]+)\) scale\(([-\d.e+]+) ([-\d.e+]+)\)/g)]
+    .map(match => match.slice(1).map(Number));
+  for (const shape of BADGE_SHAPES) {
+    let previousWidth = 0;
+    for (let digits = 1; digits <= 5; digits++) {
+      const priority = Number.parseInt("Q".repeat(digits), 36);
+      const svg = renderRankBadge({ ...badge, shape, base: 36, digits, priority, theme: "legible" });
+      const [, badgeWidth, badgeHeight] = svg.match(/viewBox="0 0 (\d+) (\d+)"/).map(Number);
+      const [[x, y, sx, sy]] = transforms(svg.match(/class="rank-badge__rank"[^>]+/)[0]);
+      const label = transforms(svg.split('class="rank-badge__label"')[1]);
+      assert.equal(label.length, digits);
+      for (const [, , , scale] of label) {
+        assert(Math.abs(emblemHeight * sy - glyphHeight * scale) < .001);
+      }
+      if (badgeWidth > badgeHeight) {
+        assert(badgeWidth > previousWidth);
+        const [firstX, firstY, firstSX, firstSY] = label[0];
+        const [lastX, , lastSX] = label.at(-1);
+        const leftMargin = x + emblemX * sx;
+        const rightMargin = badgeWidth - (lastX + (glyphX + glyphWidth) * lastSX);
+        assert(Math.abs(leftMargin - rightMargin) < .001);
+        assert(Math.abs(y + emblemTop * sy - (firstY + glyphTop * firstSY)) < .001);
+        assert(Math.abs(firstX + glyphX * firstSX - (leftMargin + emblemWidth * sx) - 4) < .001);
+      }
+      previousWidth = badgeWidth;
+    }
+  }
+});
+
 test("adapts the width and label placement to digit count without changing shape orientation", () => {
   for (const shape of ["capsule", "rounded", "rectangle", "square"]) {
     let previousWidth = 0;

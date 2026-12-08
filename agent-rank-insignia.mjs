@@ -63,7 +63,7 @@ const flavorAliases = new Map([
 
 export const BADGE_SHAPES = Object.freeze([...shapes.keys()]);
 export const BADGE_FLAVORS = Object.freeze([...flavors.keys()].filter(Boolean));
-export const BADGE_THEMES = Object.freeze(["neutral", "ceremonial"]);
+export const BADGE_THEMES = Object.freeze(["neutral", "ceremonial", "legible"]);
 
 const rankAccents = new Map([
   ["Generals", ["#ffd681", "#694200", "12 3 2 3"]],
@@ -113,6 +113,80 @@ const symbolPaths = [
   "M.8 1 4 7l3.2-6M4 7v6",
   "M1 1h6L1 13h6",
 ];
+
+// Exception: These visual bounds include stroke caps and curve extrema. Remeasure them when changing the corresponding paths.
+const symbolBounds = [
+  [-0.07685, -0.075, 8.1537, 14.15],
+  [0.225, -0.0749, 7.65, 14.1499],
+  [-0.075, -0.05057, 8.15, 14.1256],
+  [-0.075, -0.12846, 8.15, 13.9629],
+  [-0.07492, -0.075, 8.54992, 14.15],
+  [-0.075, -0.075, 8.15, 14.1846],
+  [-0.08021, -0.08794, 8.23526, 14.2694],
+  [-0.075, -0.075, 8.14995, 14.15],
+  [-0.18761, -0.075, 8.37522, 14.15],
+  [-0.15505, -0.18148, 8.23526, 14.2694],
+  [-0.375, -0.0747, 8.75, 14.1497],
+  [0.125, -0.075, 8.32541, 14.15],
+  [-0.075, 0.0342, 8.05, 13.8245],
+  [0.225, -0.075, 7.85, 14.15],
+  [0.125, -0.075, 7.95, 14.15],
+  [0.125, -0.075, 7.95, 14.15],
+  [-0.075, 0.0157, 8.15, 13.9707],
+  [0.025, -0.075, 7.95, 14.15],
+  [0.225, -0.075, 7.55, 14.15],
+  [-0.175, -0.075, 8.25, 14.1451],
+  [0.125, -0.075, 7.95, 14.15],
+  [0.225, -0.075, 7.85, 14.15],
+  [-0.175, -0.07467, 8.35, 14.1497],
+  [-0.075, -0.075, 8.15, 14.15],
+  [-0.275, -0.075, 8.55, 14.15],
+  [0.225, -0.075, 7.875, 14.15],
+  [-0.275, -0.075, 8.85, 14.15],
+  [0.225, -0.075, 7.875, 14.15],
+  [-0.175, -0.19594, 8.3244, 14.1684],
+  [-0.475, -0.075, 8.95, 14.15],
+  [-0.075, -0.075, 8.15, 14.1],
+  [-0.275, -0.075, 8.55, 14.1497],
+  [-0.475, -0.075, 8.95, 14.1496],
+  [-0.075, -0.075, 8.15, 14.15],
+  [-0.275, -0.075, 8.55, 14.15],
+  [-0.075, -0.075, 8.15, 14.15],
+];
+const rankBounds = [
+  [2, 0.148, 26, 23.852],
+  [2, 0.26, 26, 23.74],
+  [2, 3.6, 26, 20.4],
+  [2, 2.28, 26, 21.72],
+  [2, 0.26, 26, 20.74],
+  [2, 3.6, 26, 17.4],
+  [2, 2.28, 26, 18.72],
+  [2.1828, 1.6628, 25.6344, 19.9144],
+  [4.286, 1.786, 21.428, 17.028],
+  [4.66, 5.46, 20.68, 9.68],
+  [8.708, 4.008, 12.584, 12.584],
+  [2.75, 1.5, 24.5, 17.75],
+  [2.75, 1.5, 24.5, 17.75],
+  [2.75, 1.5, 24.5, 17.75],
+  [2.75, 3.5, 24.5, 15.75],
+  [2.75, 3.5, 24.5, 15.75],
+  [2.75, 2.75, 24.5, 17.5],
+  [2.75, 3.75, 24.5, 15.5],
+  [5, 4.5, 20, 13.2],
+  [5, 7.5, 20, 7.2],
+  [0.1, 3, 27.4, 16],
+  [2.6, 3, 22.4, 16],
+  [5.1, 3, 17.4, 16],
+  [7.6, 3, 12.4, 16],
+  [10.1, 3, 7.4, 16],
+  [9.95, 5.95, 10.1, 10.1],
+];
+const deviceBounds = {
+  "army": [5, 8, 20, 2.5],
+  "air-force": [2, 2, 26, 9],
+  "navy": [3, 4, 24, 7],
+  "medical": [10.7487, -0.85, 10.1013, 13.7],
+};
 
 const starPositions = [
   [],
@@ -167,9 +241,13 @@ const navyBands = [
   [2, 2, 2, 2], [2, 2, 2], [2, 2], [2],
 ];
 
+function bandStackHeight(bands) {
+  return bands.reduce((total, width) => total + width, 0) + (bands.length - 1) * 2.4;
+}
+
 function navyOfficerMark(level) {
   const bands = navyBands[level - 1];
-  let y = 11 - (bands.reduce((total, width) => total + width, 0) + (bands.length - 1) * 2.4) / 2;
+  let y = 11 - bandStackHeight(bands) / 2;
   return bands.map((height) => {
     const rect = `<rect x="4" y="${y.toFixed(2)}" width="22" height="${height}"/>`;
     y += height + 2.4;
@@ -209,25 +287,82 @@ export function formatRankPriority({ priority, digits, base = 10 }) {
   return priority.toString(base).toUpperCase().padStart(digits, "0");
 }
 
+function symbolPath(digit, base) {
+  const zeroSlash = digit === "0" && base >= 25 ? "M2.4 9.4l3.2-4.8" : "";
+  return symbolPaths[Number.parseInt(digit, 36)] + zeroSlash;
+}
+
 function renderDigits(label, width, height, base) {
   const horizontal = width > height;
   const x = horizontal ? (width + 36) / 2 : width / 2;
   const y = horizontal ? 11 : height / 2 + 1;
   const scale = horizontal ? 1 : .77;
   const spacing = 9.2;
+  const centerOffset = (label.length - 1) * spacing / 2;
   const paths = Array.from(label, (digit, i) => {
-    const offset = (i - (label.length - 1) / 2) * spacing - 4;
-    const zeroSlash = digit === "0" && base >= 25 ? "M2.4 9.4l3.2-4.8" : "";
-    return `<path d="${symbolPaths[Number.parseInt(digit, 36)]}${zeroSlash}" transform="translate(${offset} 0)"/>`;
+    const offset = i * spacing - centerOffset - 4;
+    return `<path d="${symbolPath(digit, base)}" transform="translate(${offset} 0)"/>`;
   }).join("");
   return `<g transform="translate(${x} ${y}) scale(${scale} 1.42)" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${paths}</g>`;
+}
+
+function emblemBounds(level, flavor) {
+  const navyHeight = flavor === "navy" && level <= navyBands.length
+    ? bandStackHeight(navyBands[level - 1])
+    : 0;
+  const [x, y, width, height] = navyHeight
+    ? [4, 11 - navyHeight / 2, 22, navyHeight]
+    : rankBounds[level - 1];
+  if (!flavor) return [x, y, width, height];
+  const [dx, dy, dw, dh] = deviceBounds[flavor];
+  const left = Math.min(3 + x * .8, 5.7 + dx * .62);
+  const top = Math.min(y * .8, 17 + dy * .62);
+  const right = Math.max(3 + (x + width) * .8, 5.7 + (dx + dw) * .62);
+  const bottom = Math.max((y + height) * .8, 17 + (dy + dh) * .62);
+  return [left, top, right - left, bottom - top];
+}
+
+function legibleLayout({ label, base, level, flavor, shape, badgeWidth, badgeHeight }) {
+  const horizontal = badgeWidth > badgeHeight;
+  const inkHeight = horizontal ? 28 : 20;
+  const glyphs = Array.from(label, digit => symbolBounds[Number.parseInt(digit, 36)]);
+  const spacing = horizontal ? 1.4 : 1.05;
+  const spaces = (glyphs.length - 1) * spacing;
+  const naturalWidth = glyphs.reduce((sum, [, , width]) => sum + width, 0);
+  const maxLabelWidth = shape === "shield" ? 36 : badgeWidth - 16;
+  const scaleX = horizontal ? 1.16 : Math.min(.85, (maxLabelWidth - spaces) / naturalWidth);
+  const labelWidth = naturalWidth * scaleX + spaces;
+  const [markX, markY, markWidth, markHeight] = emblemBounds(level, flavor);
+  const markScaleY = inkHeight / markHeight;
+  const markScaleX = Math.min(markScaleY, 26 / markWidth);
+  const emblemWidth = markWidth * markScaleX;
+  const gap = 4;
+  const contentWidth = emblemWidth + gap + labelWidth;
+  const padding = shape === "capsule" ? 9 : 5;
+  const width = horizontal ? Math.max(badgeHeight + 1, Math.ceil(contentWidth + 2 * padding)) : badgeWidth;
+  const margin = (width - contentWidth) / 2;
+  const emblemLeft = horizontal ? margin : (width - emblemWidth) / 2;
+  const emblemTop = horizontal ? (badgeHeight - inkHeight) / 2 : badgeHeight / 2 - 25;
+  const labelTop = horizontal ? emblemTop : badgeHeight / 2 - 2;
+  let next = horizontal ? margin + emblemWidth + gap : (width - labelWidth) / 2;
+  const paths = glyphs.map(([x, y, width, height], index) => {
+    const scaleY = inkHeight / height;
+    const left = next - x * scaleX;
+    next += width * scaleX + spacing;
+    return `<path d="${symbolPath(label[index], base)}" transform="translate(${left} ${labelTop - y * scaleY}) scale(${scaleX} ${scaleY})"/>`;
+  }).join("");
+  return {
+    width,
+    position: `translate(${emblemLeft - markX * markScaleX} ${emblemTop - markY * markScaleY}) scale(${markScaleX} ${markScaleY})`,
+    number: `<g class="rank-badge__label" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">${paths}</g>`,
+  };
 }
 
 function colorsFor(group, color, theme) {
   const background = luminance(color);
   const lightInk = background < .179;
   const ink = lightInk ? "#ffffff" : "#000000";
-  if (theme === "neutral") return [ink, ink, ""];
+  if (theme !== "ceremonial") return [ink, ink, ""];
 
   const [lightAccent, darkAccent, trim] = rankAccents.get(group);
   const accent = lightInk ? lightAccent : darkAccent;
@@ -253,7 +388,12 @@ export function renderRankBadge({ level, digits, priority, shape, color, flavor,
   }
 
   const [minimum, height, digitWidth, drawOutline] = shapes.get(shapeName);
-  const width = minimum + digitWidth * label.length;
+  const legible = themeName === "legible";
+  const badgeWidth = minimum + digitWidth * label.length;
+  const layout = legible
+    ? legibleLayout({ label, base, level, flavor: flavorKey, shape: shapeName, badgeWidth, badgeHeight: height })
+    : null;
+  const width = layout?.width ?? badgeWidth;
   const horizontal = width > height;
   const outline = drawOutline(width, height);
   const [flavorName, device] = flavors.get(flavorKey);
@@ -261,10 +401,11 @@ export function renderRankBadge({ level, digits, priority, shape, color, flavor,
   const [ink, accent, trim] = colorsFor(group, color, themeName);
   const priorityTitle = base === 10 ? label : `${priority}, displayed as ${label} in base ${base}`;
   const title = `Level ${level}, ${name}, priority ${priorityTitle}${flavorKey ? `, ${flavorName}` : ""}`;
-  const number = renderDigits(label, width, height, base);
+  const number = layout?.number ?? renderDigits(label, width, height, base);
   const separator = horizontal ? "M39 10v22" : `M${width / 2 - 14} ${height / 2}h28`;
+  const divider = legible ? "" : `\n    <path d="${separator}" fill="none" stroke="currentColor" stroke-opacity=".46" stroke-width="1"/>`;
   const mark = rankMark(level, flavorKey, device);
-  const position = horizontal ? "translate(8 8)" : `translate(${width / 2 - 15} ${height / 2 - 25})`;
+  const position = layout?.position ?? (horizontal ? "translate(8 8)" : `translate(${width / 2 - 15} ${height / 2 - 25})`);
   const ornament = trim
     ? `<g class="rank-badge__trim" fill="none" stroke="${accent}" style="stroke:var(--rank-badge-trim,${accent})" stroke-width="1.25" stroke-dasharray="${trim}" stroke-linecap="round" stroke-opacity=".82">${outline}</g>`
     : "";
@@ -272,8 +413,7 @@ export function renderRankBadge({ level, digits, priority, shape, color, flavor,
   <title>${title}</title>
   <g class="rank-badge__body" fill="${color}" stroke="#111827" style="fill:var(--rank-badge-fill,${color});stroke:var(--rank-badge-edge,#111827)" stroke-width="1.5" stroke-linejoin="round">${outline}</g>${ornament ? "\n  " + ornament : ""}
   <g class="rank-badge__content" color="${ink}" style="color:var(--rank-badge-ink,${ink})" fill="currentColor">
-    <g class="rank-badge__rank" color="${accent}" style="color:var(--rank-badge-accent,var(--rank-badge-ink,${accent}))" transform="${position}">${mark}</g>
-    <path d="${separator}" fill="none" stroke="currentColor" stroke-opacity=".46" stroke-width="1"/>
+    <g class="rank-badge__rank" color="${accent}" style="color:var(--rank-badge-accent,var(--rank-badge-ink,${accent}))" transform="${position}">${mark}</g>${divider}
     ${number}
   </g>
 </svg>`;
