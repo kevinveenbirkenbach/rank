@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./agent-rank-insignia.mjs",
+    "./figure-signs": "./figure-signs.mjs",
     "./style.css": "./agent-rank-insignia.css"
   },
   "scripts": {
