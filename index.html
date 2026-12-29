@@ -5,43 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent Rank Badges</title>
 <link rel="stylesheet" href="./agent-rank-insignia.css">
-<style>
-:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101621; color: #eef4fa; --panel: #192332; --line: #334358; --muted: #b7c7d9; --accent: #c5eedf; }
-* { box-sizing: border-box; }
-body { margin: 0; }
-main { width: min(1112px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 64px; }
-h1 { margin: 0 0 28px; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -.06em; }
-.page-heading { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
-.page-heading h1 { margin: 0; }
-h2 { font-size: 1.22rem; letter-spacing: -.025em; margin: 0 0 14px; }
-.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .7fr); gap: 16px; }
-form, .stage { margin: 0; padding: 21px; border: 1px solid var(--line); background: var(--panel); border-radius: 14px; }
-.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
-label { display: grid; gap: 5px; font-size: .83rem; font-weight: 650; color: var(--muted); }
-select, input, button { max-width: 100%; min-width: 0; min-height: 41px; border: 1px solid var(--line); border-radius: 7px; color: #eef4fa; background: #111a28; font: inherit; padding: 6px 9px; }
-input[type=color] { padding: 4px; width: 100%; }
-:focus-visible { outline: 2px solid #b5e3d3; outline-offset: 3px; }
-.stage { display: flex; flex-direction: column; align-items: flex-start; }
-.swatches { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: 8px; }
-.swatch { display: grid; place-items: center; min-width: 0; min-height: 112px; border: 1px solid var(--line); border-radius: 9px; }
-.dark { background: #101621; }
-.light { background: #f3f5f4; }
-.swatch svg, .gallery-badge svg { display: block; }
-.stage .metadata { color: var(--muted); min-height: 20px; margin: 12px 0; font-size: .86rem; }
-button { color: #10251e; background: var(--accent); border-color: var(--accent); font-weight: 730; cursor: pointer; }
-button:disabled { opacity: .5; cursor: default; }
-.error { margin: 11px 0 0; color: #ffbba9; min-height: 1.25em; font-size: .82rem; }
-.gallery { margin-top: 40px; }
-.group { margin: 0 0 17px; }
-.group h3 { margin: 0 0 7px; color: var(--muted); font-size: .77rem; letter-spacing: .045em; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(151px, 1fr)); gap: 8px; }
-.card { display: grid; gap: 8px; grid-template-columns: auto minmax(0, 1fr); align-items: center; min-height: 65px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-.card span { display: block; overflow-wrap: anywhere; font-size: .78rem; }
-.card small { display: block; color: var(--muted); font-size: .65rem; }
-.gallery-badge { --rank-badge-size: 27px; }
-@media (max-width: 760px) { .editor { grid-template-columns: 1fr; } }
-@media (max-width: 380px) { main { padding-top: 30px; } form, .stage { padding: 14px; } }
-</style>
+<link rel="stylesheet" href="./index.css">
 </head>
 <body>
 <main>
@@ -75,157 +39,47 @@ button:disabled { opacity: .5; cursor: default; }
   <button id="download" type="button" data-copy="download">Download SVG</button>
 </section>
 </section>
+<section class="figure" aria-labelledby="figure-title">
+  <h2 id="figure-title" data-copy="figure">Signs of a figure</h2>
+  <p class="intro" data-copy="figureIntro"></p>
+  <div class="editor">
+  <form id="signs" data-aria="figureSettings" aria-label="Settings of the figure">
+    <div class="fields">
+      <label class="wide"><span data-copy="name"></span><input name="name" type="text" value="Cosmos" autocomplete="off" spellcheck="false" aria-describedby="signs-error" required></label>
+      <label class="wide"><span data-copy="maker"></span><select name="maker"></select></label>
+      <label><span data-copy="day"></span><select name="day" aria-describedby="signs-error"></select></label>
+      <label><span data-copy="month"></span><select name="month" aria-describedby="signs-error"></select></label>
+    </div>
+    <p class="error" id="signs-error" role="status"></p>
+  </form>
+  <section class="stage">
+    <h3 data-copy="worn"></h3>
+    <div class="swatches chests">
+      <div class="swatch dark chest" role="group" data-aria="dark" aria-label="Dark background"></div>
+      <div class="swatch light chest" aria-hidden="true"></div>
+    </div>
+    <p class="hat"><span class="hat-color" id="hat-color"></span><span id="hat-text"></span></p>
+    <div class="actions">
+      <button id="download-tag" type="button" data-copy="downloadTag"></button>
+      <button id="download-sign" type="button" data-copy="downloadSign"></button>
+    </div>
+  </section>
+  </div>
+  <h3 data-copy="makers"></h3>
+  <div class="signs" id="makers"></div>
+  <h3 data-copy="shields"></h3>
+  <div class="swatches">
+    <div class="shields dark"></div>
+    <div class="shields light" aria-hidden="true"></div>
+  </div>
+  <h3 data-copy="year"></h3>
+  <ol class="year" id="year"></ol>
+</section>
 <section class="gallery">
   <h2 data-copy="gallery">All 26 levels</h2>
   <div id="levels"></div>
 </section>
 </main>
-<script type="module">
-import { BADGE_FLAVORS, BADGE_SHAPES, BADGE_THEMES, RANK_LEVELS, renderRankBadge, formatRankPriority } from "./agent-rank-insignia.mjs";
-
-const translations = {
-  "en-US": {
-    title: "Agent Rank Badges", language: "Language", editor: "Badge editor", settings: "Badge settings",
-    level: "Level", shape: "Shape", priority: "Priority (decimal)", digits: "Digits", color: "Color",
-    flavor: "Flavor", base: "Number base", size: "Preview height", theme: "Style", preview: "Preview",
-    dark: "Dark background", light: "Light background", download: "Download SVG", gallery: "All 26 levels",
-    baseLabel: "Base",
-    shapes: { rounded: "Rounded", capsule: "Capsule", square: "Square", rectangle: "Portrait rectangle", circle: "Circle", hexagon: "Hexagon", shield: "Shield" },
-    flavors: { "": "Neutral", army: "Army", "air-force": "Air Force", navy: "Navy", medical: "Medical Service" },
-    themes: { neutral: "Neutral", ceremonial: "Ceremonial", legible: "High legibility" },
-    bases: { 2: "Binary", 8: "Octal", 10: "Decimal", 16: "Hexadecimal" },
-    groups: {},
-    invalidPriority: max => `Enter a whole number from 0 to ${max}.`,
-  },
-  de: {
-    title: "Agenten-Rangabzeichen", language: "Sprache", editor: "Abzeichen-Editor", settings: "Einstellungen",
-    level: "Stufe", shape: "Form", priority: "Prioritätsplatz (dezimal)", digits: "Stellen", color: "Farbe",
-    flavor: "Variante", base: "Zahlenbasis", size: "Vorschauhöhe", theme: "Stil", preview: "Vorschau",
-    dark: "Dunkler Hintergrund", light: "Heller Hintergrund", download: "SVG herunterladen", gallery: "Alle 26 Stufen",
-    baseLabel: "Basis",
-    shapes: { rounded: "Abgerundet", capsule: "Kapsel", square: "Quadrat", rectangle: "Hochformat-Rechteck", circle: "Kreis", hexagon: "Sechseck", shield: "Schild" },
-    flavors: { "": "Neutral", army: "Heer", "air-force": "Luftwaffe", navy: "Marine", medical: "Sanität" },
-    themes: { neutral: "Neutral", ceremonial: "Festlich", legible: "Gut lesbar" },
-    bases: { 2: "Binär", 8: "Oktal", 10: "Dezimal", 16: "Hexadezimal" },
-    groups: { Generals: "Generale", "Field officers": "Stabsoffiziere", Captains: "Hauptleute", Lieutenants: "Leutnante", "Senior NCOs": "Unteroffiziere mit Portepee", "Junior NCOs": "Unteroffiziere ohne Portepee", "Enlisted ranks": "Mannschaften" },
-    invalidPriority: max => `Gib eine ganze Zahl zwischen 0 und ${max} ein.`,
-  },
-};
-const form = document.getElementById("settings");
-const language = document.getElementById("language");
-const levels = document.getElementById("levels");
-const swatches = document.querySelectorAll(".swatch");
-const error = document.getElementById("error");
-const metadata = document.getElementById("metadata");
-const download = document.getElementById("download");
-const bases = Array.from({ length: 35 }, (_, index) => index + 2);
-let currentSvg;
-let rankBadges;
-
-function rankName(rank) {
-  return language.value === "de" ? rank.germanName : rank.name;
-}
-
-function setOptions(name, options, initial) {
-  const control = form.elements[name];
-  const selected = control.options.length ? control.value : initial;
-  control.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
-  control.value = selected;
-}
-
-function updateLanguage() {
-  const copy = translations[language.value];
-  document.documentElement.lang = language.value;
-  document.title = copy.title;
-  document.querySelectorAll("[data-copy]").forEach(node => { node.textContent = copy[node.dataset.copy]; });
-  document.querySelectorAll("[data-aria]").forEach(node => { node.setAttribute("aria-label", copy[node.dataset.aria]); });
-  setOptions("level", RANK_LEVELS.map(rank => [rank.level, rank.level + " · " + rankName(rank)]), "1");
-  setOptions("shape", BADGE_SHAPES.map(key => [key, copy.shapes[key]]), "rounded");
-  setOptions("flavor", ["", ...BADGE_FLAVORS].map(key => [key, copy.flavors[key]]), "");
-  setOptions("theme", BADGE_THEMES.map(key => [key, copy.themes[key]]), "legible");
-  setOptions("base", bases.map(base => [base, copy.bases[base] ? base + " · " + copy.bases[base] : copy.baseLabel + " " + base]), "16");
-
-  levels.replaceChildren();
-  rankBadges = [];
-  let group;
-  let groupCards;
-  for (const rank of RANK_LEVELS) {
-    if (rank.group !== group) {
-      group = rank.group;
-      const section = document.createElement("section");
-      section.className = "group";
-      const heading = document.createElement("h3");
-      heading.textContent = copy.groups[group] ?? group;
-      groupCards = document.createElement("div");
-      groupCards.className = "cards";
-      section.append(heading, groupCards);
-      levels.append(section);
-    }
-    const card = document.createElement("div");
-    card.className = "card";
-    const badge = document.createElement("div");
-    badge.className = "gallery-badge";
-    badge.setAttribute("aria-hidden", "true");
-    const text = document.createElement("span");
-    text.textContent = rankName(rank);
-    const level = document.createElement("small");
-    level.textContent = copy.level + " " + rank.level;
-    text.prepend(level);
-    card.append(badge, text);
-    groupCards.append(card);
-    rankBadges.push(badge);
-  }
-  refresh();
-}
-function refresh(event) {
-  const values = new FormData(form);
-  const props = {
-    level: Number(values.get("level")),
-    digits: Number(values.get("digits")),
-    priority: form.elements.priority.valueAsNumber,
-    color: values.get("color"),
-    shape: values.get("shape"),
-    flavor: values.get("flavor") || undefined,
-    base: Number(values.get("base")),
-    theme: values.get("theme"),
-  };
-  form.elements.priority.max = String(props.base ** props.digits - 1);
-  try {
-    currentSvg = renderRankBadge(props);
-    swatches.forEach(swatch => {
-      swatch.style.setProperty("--rank-badge-size", values.get("size") + "px");
-      swatch.innerHTML = currentSvg;
-    });
-    const rank = RANK_LEVELS[props.level - 1];
-    metadata.textContent = rankName(rank) + " · " + formatRankPriority(props) + " (" + translations[language.value].baseLabel + " " + props.base + ")";
-    error.textContent = "";
-    download.disabled = false;
-  } catch (issue) {
-    currentSvg = undefined;
-    swatches.forEach(swatch => swatch.replaceChildren());
-    metadata.textContent = "";
-    error.textContent = form.elements.priority.validity.valid
-      ? issue.message
-      : translations[language.value].invalidPriority(form.elements.priority.max);
-    download.disabled = true;
-  }
-  if (!event || ["shape", "color", "flavor", "digits", "base", "theme"].includes(event.target.name)) {
-    rankBadges.forEach((badge, index) => {
-      badge.innerHTML = renderRankBadge({ ...props, level: index + 1, priority: 1 });
-    });
-  }
-}
-form.addEventListener("input", refresh);
-language.addEventListener("change", updateLanguage);
-form.addEventListener("submit", event => event.preventDefault());
-download.addEventListener("click", () => {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([currentSvg], { type: "image/svg+xml" }));
-  link.download = "rank-badge.svg";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 0);
-});
-updateLanguage();
-</script>
+<script type="module" src="./index.mjs"></script>
 </body>
 </html>
