@@ -132,6 +132,27 @@ test("keeps the accents of real names and cuts a tower of them", () => {
   assert.equal(readTag(`x${"\u0301\u20dd".repeat(9)}b`).title, `x${"\u0301\u20dd".repeat(2)}b`);
 });
 
+test("counts an accent alike whether it is composed with its letter or not", () => {
+  const accentsOf = name => readTag(name).title.normalize("NFD").match(/[\p{Mn}\p{Me}]/gu).length;
+  for (const letter of ["x", "a", "\u0103", "\u1ebf"]) {
+    assert.equal(accentsOf(letter + "\u0301".repeat(8)), 4, letter);
+  }
+  assert.equal(readTag("\u1ebf\u0301\u0301").title, "\u1ebf\u0301\u0301");
+});
+
+test("counts the accents of a letter across the vowel signs that stand between them", () => {
+  assert.equal(readTag(`x${"\u0301\u0301\u0903".repeat(4)}`).title, `x${"\u0301\u0301\u0903".repeat(2)}\u0903\u0903`);
+  assert.equal(readTag("\u1019\u103c\u102d\u102f\u1037").title, "\u1019\u103c\u102d\u102f\u1037");
+});
+
+test("prints a cut name as large as its signs allow", () => {
+  const sizeOf = (sign, count) => readTag(sign.repeat(count)).fontSize;
+  for (const accented of ["\u00e4", "a\u0304\u0301"]) assert.equal(sizeOf(accented, 25), sizeOf("a", 25), accented);
+  for (const sign of ["a", "\u00e4", "👩‍🚀", "👩🏻‍❤️‍💋‍👨🏻"]) {
+    assert(Math.abs(sizeOf(sign, 25) - sizeOf(sign, 24)) < 1, sign);
+  }
+});
+
 test("holds no second drawing that the style of a page could resize", () => {
   for (const svg of [renderNameTag({ name: "Cosmos" }), renderMakerSign({ maker: "local" })]) {
     assert.equal(svg.match(/<svg /g).length, 1);
@@ -145,7 +166,7 @@ test("prints a short name larger than a long one", () => {
 test("reads a name in the direction of its first letter", () => {
   const direction = name => readTag(name).svg.match(/<text [^>]*direction="(\w+)"/)[1];
   for (const name of ["Cosmos", "Cosmos محمد", "2.0", "漢字", "٣ Nova", "👩‍🚀 Nova"]) assert.equal(direction(name), "ltr", name);
-  for (const name of ["محمد", "محمد 2.0!", "(שלום) Cosmos", "٣ محمد", "2.0 שלום"]) assert.equal(direction(name), "rtl", name);
+  for (const name of ["محمد", "محمد 2.0!", "(שלום) Cosmos", "٣ محمد", "2.0 שלום", "ࡌࡀࡍࡃࡀ", "2.0 ࠔࠌࠓ"]) assert.equal(direction(name), "rtl", name);
 });
 
 test("treats a name as text, never as markup", () => {

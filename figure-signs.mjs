@@ -22,7 +22,7 @@ const signWidths = [
 ];
 const squareSigns = /[\p{Ideographic}\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}\p{Script_Extensions=Hangul}\p{Extended_Pictographic}]/u;
 const slenderSigns = /\p{Script_Extensions=Arabic}/u;
-const startsRightToLeft = /^\P{L}*(?=\p{L})[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Adlam}]/u;
+const startsRightToLeft = /^\P{L}*(?=\p{L})[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}]/u;
 const emoji = String.raw`(?:(?!\p{Emoji_Presentation})\p{Extended_Pictographic}\ufe0f|\p{Extended_Pictographic}\p{Emoji_Modifier}?)`;
 const viramas = {
   Devanagari: "\u094d", Bengali: "\u09cd", Gurmukhi: "\u0a4d", Gujarati: "\u0acd", Oriya: "\u0b4d",
@@ -59,8 +59,9 @@ function cleanName(name) {
   if (name.length > longestName) throw new RangeError(`name must not be longer than ${longestName} code units.`);
   const clean = name
     .replace(keptOrHidden, (_, kept = "") => kept)
+    .normalize("NFD")
+    .replace(/(?<=(?:[\p{Mn}\p{Me}][\p{Mc}\u200c\u200d]*){4})[\p{Mn}\p{Me}\u200c\u200d]/gu, "")
     .normalize("NFC")
-    .replace(/((?:[\u200c\u200d]?[\p{Mn}\p{Me}]){4})[\p{Mn}\p{Me}\u200c\u200d]+/gu, "$1")
     .replace(/[\s\u2800\u{1d159}\u{13441}\u{13442}]+/gu, " ")
     .trim();
   if (!/[^\s\p{M}\p{Cf}]/u.test(clean)) throw new RangeError("name must hold at least one visible character.");
@@ -73,12 +74,16 @@ function splitName(name) {
     .flatMap(points => points.length > longestSign ? points : [points.join("")]);
 }
 
+function cutName(signs) {
+  if (signs.length <= nameSigns) return signs;
+  const kept = signs.slice(0, nameSigns - 1);
+  if (kept.at(-1) === " ") kept.pop();
+  return [...kept, "\u2026"];
+}
+
 export function renderNameTag({ name }) {
   const fullName = cleanName(name);
-  const signs = splitName(fullName);
-  const shown = signs.length > nameSigns
-    ? [...signs.slice(0, nameSigns - 1).join("").trimEnd(), "\u2026"]
-    : signs;
+  const shown = cutName(splitName(fullName));
   const widths = shown.map(signWidth);
   const naturalWidth = widths.reduce((sum, { width }) => sum + width, 0);
   const squeeze = Math.max(narrowestName, Math.min(1, nameWidth / (naturalWidth * largestNameFont)));
